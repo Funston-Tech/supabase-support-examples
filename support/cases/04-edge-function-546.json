@@ -1,0 +1,35 @@
+{
+  "id": "edge-function-546",
+  "order": 4,
+  "title": "Edge function returns 546",
+  "area": "Edge Functions",
+  "synthetic": true,
+  "symptom": "A synthetic image-preview function intermittently returns HTTP 546 for large uploads, while small test images complete normally.",
+  "evidence": [
+    {
+      "kind": "config",
+      "title": "Redacted function settings and input handling",
+      "content": "function: image-preview\nverify_jwt: true\nentrypoint: ./functions/image-preview/index.ts\napplication_input_limit: 20MiB\ninput_handling: Uint8Array(await file.arrayBuffer())\noutput: generated preview\nservice_role_key: <not-present>"
+    },
+    {
+      "kind": "metrics",
+      "title": "Synthetic invocation snapshot",
+      "content": "window: 2026-01-13T14:00:00Z/1h\ninvocations: 120\nresponses_2xx: 103\nresponses_546: 17\npeak_worker_memory_mb: 512\ninputs_over_12mib: 17"
+    },
+    {
+      "kind": "log",
+      "title": "Redacted worker shutdown",
+      "content": "timestamp=2026-01-13T14:22:41Z\ncomponent=edge-runtime\nfunction=image-preview\nrequest_id=<redacted>\nstatus=546\nevent=WorkerResourceLimit\nreason=MemoryLimitExceeded\nmemory_used_mb=512"
+    }
+  ],
+  "diagnostics": [
+    {
+      "title": "Correlate status 546 with input size",
+      "detail": "Group the synthetic invocation records by input-size bucket and outcome. Keep request IDs redacted and exclude authorization headers."
+    },
+    {
+      "title": "Inspect buffering in the function source",
+      "detail": "Look for full-file array buffers, duplicate image copies, and base64 conversion before worker termination. Reading source and existing logs does not invoke the function."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "egress-usage",
+  "order": 5,
+  "title": "Unexpected egress usage",
+  "area": "Network usage",
+  "synthetic": true,
+  "symptom": "A synthetic usage report shows more response traffic than expected after an avatar gallery began serving original images on every page view.",
+  "evidence": [
+    {
+      "kind": "config",
+      "title": "Redacted gallery delivery settings",
+      "content": "bucket: synthetic-avatars\nobject_prefix: originals/\nclient_asset: originals/avatar-008.png\ncache_control: no-cache\nimage_transform: <none>\npagination: 50 avatars per page\nproject_ref: <project-ref>"
+    },
+    {
+      "kind": "metrics",
+      "title": "Synthetic response-volume snapshot",
+      "content": "window: 2026-01-14T00:00:00Z/24h\ngallery_page_views: 9200\nstorage_response_bytes: 6.2 GiB\ndatabase_response_bytes: 184 MiB\noriginal_image_share_percent: 82\ncache_hit_ratio: 0.04\nnote: usage only; no monetary data"
+    },
+    {
+      "kind": "log",
+      "title": "Redacted object response",
+      "content": "timestamp=2026-01-14T18:12:06Z\nmethod=GET\npath=/storage/v1/object/public/synthetic-avatars/originals/avatar-008.png\nstatus=200\nbytes_sent=8388608\ncache_status=BYPASS\nclient_ip=192.0.2.24\nrequest_id=<redacted>"
+    }
+  ],
+  "diagnostics": [
+    {
+      "title": "Inspect stored object sizes",
+      "detail": "Identify the largest synthetic objects without downloading them. Metadata inspection does not generate object response traffic.",
+      "statement": "SELECT bucket_id, name, (metadata ->> 'size')::bigint AS bytes\nFROM storage.objects\nWHERE bucket_id = 'synthetic-avatars'\nORDER BY bytes DESC\nLIMIT 20;"
+    },
+    {
+      "title": "Review existing response logs by path",
+      "detail": "Aggregate the redacted access snapshot by object path, response bytes, and cache status. Do not add traffic or infer charges from these fixture values."
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "sql-connection-timeout",
+  "order": 8,
+  "title": "SQL Editor connection timeout",
+  "area": "Database connectivity",
+  "synthetic": true,
+  "symptom": "During a scheduled report, SQL Editor stopped returning results, including for a small query. The table browser also became slow.",
+  "evidence": [
+    {
+      "kind": "config",
+      "title": "Affected requests",
+      "content": "client: SQL Editor\noperation: run query\nquery: SELECT 1\npreviously successful: yes"
+    },
+    {
+      "kind": "metrics",
+      "title": "Database health window",
+      "content": "before: CPU 24%, active connections 7\nduring: CPU 98%, active connections 58\nconcurrent report queries: 12"
+    },
+    {
+      "kind": "log",
+      "title": "Editor events",
+      "content": "09:02 component=sql-editor outcome=connection_timeout\n09:03 component=table-browser outcome=slow_response\n09:07 component=sql-editor outcome=success"
+    }
+  ],
+  "diagnostics": [
+    {
+      "title": "Correlate project telemetry",
+      "detail": "Compare the timeout window with database CPU, memory, I/O, connections and ongoing report activity."
+    },
+    {
+      "title": "Identify which requests are affected",
+      "detail": "Compare a small editor query with the slow report and with the project health timeline. Inspect the active query list only if a connection is available."
+    }
+  ]
+}

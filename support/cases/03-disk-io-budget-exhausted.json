@@ -1,0 +1,37 @@
+{
+  "id": "disk-io-budget-exhausted",
+  "order": 3,
+  "title": "Exhausted disk I/O budget",
+  "area": "Database performance",
+  "synthetic": true,
+  "symptom": "A synthetic reporting workload becomes slow and times out while CPU use stays low and the disk I/O budget reads zero.",
+  "evidence": [
+    {
+      "kind": "config",
+      "title": "Redacted workload settings",
+      "content": "workload: synthetic-nightly-report\ncompute_size: small\nstatement_timeout: 8s\nreport_window: 90d\nconnection_pool_size: 10\nproject_ref: <project-ref>"
+    },
+    {
+      "kind": "metrics",
+      "title": "Synthetic five-minute database snapshot",
+      "content": "disk_io_budget_remaining_percent: 0\ncpu_utilization_percent: 24\nactive_client_backends: 7\np95_query_latency_ms: 1820\nprevious_p95_query_latency_ms: 38\ntop_wait_event: IO:DataFileRead"
+    },
+    {
+      "kind": "log",
+      "title": "Redacted database wait event",
+      "content": "timestamp=2026-01-13T02:05:08Z\ncomponent=postgres\nquery_id=<redacted>\ndatabase=synthetic_support\nevent=query_canceled\nreason=statement_timeout\nwait_event=IO:DataFileRead\nrelation=synthetic_report_facts"
+    }
+  ],
+  "diagnostics": [
+    {
+      "title": "Summarize current wait events",
+      "detail": "Check whether client backends are waiting on I/O rather than CPU or locks. Use a synthetic database and omit query text.",
+      "statement": "SELECT wait_event_type, wait_event, count(*) AS backends\nFROM pg_stat_activity\nWHERE datname = current_database()\n  AND backend_type = 'client backend'\nGROUP BY wait_event_type, wait_event\nORDER BY backends DESC;"
+    },
+    {
+      "title": "Inspect database block-read counters",
+      "detail": "Compare this snapshot with an earlier synthetic baseline to establish whether cache misses and disk reads increased together.",
+      "statement": "SELECT datname, blks_read, blks_hit, xact_commit, xact_rollback\nFROM pg_stat_database\nWHERE datname = current_database();"
+    }
+  ]
+}

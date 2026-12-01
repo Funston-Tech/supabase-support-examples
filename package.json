@@ -1,0 +1,26 @@
+{
+  "name": "local-support-desk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "check:fixtures": "node scripts/check-fixtures.mjs",
+    "check": "npm run check:fixtures && npm run typecheck",
+    "supabase:start": "supabase start",
+    "supabase:stop": "supabase stop"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.57.4"
+  },
+  "devDependencies": {
+    "supabase": "2.122.1",
+    "typescript": "5.9.2",
+    "vite": "7.3.8"
+  }
+}

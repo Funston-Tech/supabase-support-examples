@@ -1,0 +1,35 @@
+{
+  "id": "lovable-cloud-or-own-project",
+  "order": 6,
+  "title": "Identify Lovable Cloud or own project",
+  "area": "Project identity",
+  "synthetic": true,
+  "symptom": "A synthetic user sees a Lovable Cloud integration in the builder and a different project reference in downloaded code, so the correct project to inspect is unclear.",
+  "evidence": [
+    {
+      "kind": "config",
+      "title": "Redacted client configuration inventory",
+      "content": "builder_integration: Lovable Cloud managed project\nbuilder_project_ref: <builder-project-ref>\ndownloaded_client:\n  VITE_SUPABASE_URL: https://<downloaded-project-ref>.supabase.co\n  VITE_SUPABASE_PUBLISHABLE_KEY: <redacted>\nlocal_client:\n  VITE_SUPABASE_URL: http://127.0.0.1:54321\nservice_role_key: <not-present>"
+    },
+    {
+      "kind": "metrics",
+      "title": "Synthetic configuration inventory",
+      "content": "builder_integrations_observed: 1\ndownloaded_project_refs_observed: 1\nlocal_project_refs_observed: 1\nsecrets_collected: 0\nhosted_requests_during_triage: 0"
+    },
+    {
+      "kind": "log",
+      "title": "Offline configuration capture",
+      "content": "timestamp=2026-01-15T09:20:00Z\nsource=synthetic-build-manifest\nmode=offline\nbuilder_project_ref=<builder-project-ref>\ndownloaded_api_host=<downloaded-project-ref>.supabase.co\nkey_type=publishable\nnetwork_requests=0"
+    }
+  ],
+  "diagnostics": [
+    {
+      "title": "Record each configured project reference",
+      "detail": "Read the builder integration details and downloaded environment template separately. A URL identifies a destination, not account ownership by itself."
+    },
+    {
+      "title": "Compare with projects visible to the user",
+      "detail": "Have the user inspect project names and references in accounts they already access, then match the integration setting or downloaded URL. Do not request keys or attempt a hosted connection."
+    }
+  ]
+}

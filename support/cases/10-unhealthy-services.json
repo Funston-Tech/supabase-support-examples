@@ -1,0 +1,37 @@
+{
+  "id": "unhealthy-services",
+  "order": 10,
+  "title": "Unhealthy local services",
+  "area": "Local development",
+  "synthetic": true,
+  "symptom": "After a synthetic local configuration change, Studio cannot load API data even though the database container reports healthy.",
+  "evidence": [
+    {
+      "kind": "config",
+      "title": "Redacted local service settings",
+      "content": "project_id: local-support-desk\napi:\n  enabled: true\n  port: 54321\n  schemas: [support]\ndb:\n  port: 54322\nstudio:\n  enabled: true\n  port: 54323\nhosted_project_url: <not-configured>"
+    },
+    {
+      "kind": "metrics",
+      "title": "Synthetic local readiness snapshot",
+      "content": "timestamp=2026-01-17T09:40:00Z\ndatabase=healthy\npostgrest=unhealthy\nauth=healthy\nstorage=healthy\nstudio=degraded\nservices_ready=3/5\napi_readiness_checks_failed=12"
+    },
+    {
+      "kind": "log",
+      "title": "Redacted local service events",
+      "content": "timestamp=2026-01-17T09:40:04Z\ncomponent=postgrest\nevent=readiness_failed\ncode=PGRST002\nmessage=\"Could not query the database for the schema cache\"\nschema=support\n\ncomponent=studio\nerror=ECONNREFUSED\ntarget=127.0.0.1:54321"
+    }
+  ],
+  "diagnostics": [
+    {
+      "title": "Read the local service summary",
+      "detail": "Capture the CLI's current state without restarting or recreating services. Run this only from the synthetic project directory.",
+      "statement": "supabase status"
+    },
+    {
+      "title": "Check the database independently",
+      "detail": "A successful read against the local database narrows the issue to service readiness or configuration rather than proving the whole API is healthy.",
+      "statement": "SELECT 1 AS database_reachable;"
+    }
+  ]
+}

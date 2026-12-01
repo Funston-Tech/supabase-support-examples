@@ -1,0 +1,35 @@
+{
+  "id": "no-exposed-schemas",
+  "order": 7,
+  "title": "PostgREST schema log after disabling Data API",
+  "area": "Data API",
+  "synthetic": true,
+  "symptom": "The example project uses direct SQL connections. After the Data API was disabled, its PostgREST log began reporting a missing schema.",
+  "evidence": [
+    {
+      "kind": "config",
+      "title": "Project settings",
+      "content": "data_api_enabled: false\nlogged_schema: pg_pgrst_no_exposed_schemas\ndirect_sql_enabled: true"
+    },
+    {
+      "kind": "metrics",
+      "title": "Traffic summary",
+      "content": "successful direct database queries: 41\nexpected Data API clients: 0\nschema-cache log entries: 3"
+    },
+    {
+      "kind": "log",
+      "title": "PostgREST startup log",
+      "content": "component=postgrest stage=schema_cache sqlstate=3F000\nmissing_schema=pg_pgrst_no_exposed_schemas"
+    }
+  ],
+  "diagnostics": [
+    {
+      "title": "Read Data API settings",
+      "detail": "Compare the intended API state with the configured exposed schemas."
+    },
+    {
+      "title": "Check impact independently",
+      "detail": "Compare direct SQL health and expected client traffic with the time of the schema-cache log."
+    }
+  ]
+}

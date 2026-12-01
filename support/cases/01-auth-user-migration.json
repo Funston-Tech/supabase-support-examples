@@ -1,0 +1,36 @@
+{
+  "id": "auth-user-migration",
+  "order": 1,
+  "title": "Auth user migration",
+  "area": "Authentication",
+  "synthetic": true,
+  "symptom": "After moving a synthetic user directory between two Supabase projects, the destination lists the accounts, but the old sessions and password sign-ins both fail.",
+  "evidence": [
+    {
+      "kind": "config",
+      "title": "Redacted import mapping",
+      "content": "source: test-project-a Auth users\ndestination: test-project-b Auth users\nexport_summary: IDs and email addresses copied; password hash field omitted\npassword_values: never displayed\nsession_records_copied: false"
+    },
+    {
+      "kind": "metrics",
+      "title": "Synthetic import counters",
+      "content": "window: import-batch-001\nusers_exported: 25\nusers_imported: 25\npassword_hashes_present: 0\nmagic_link_signins_succeeded: 25\npassword_signins_succeeded: 0"
+    },
+    {
+      "kind": "log",
+      "title": "Redacted Auth sign-in event",
+      "content": "timestamp=2026-01-12T10:15:04Z\ncomponent=auth\nrequest_id=<redacted>\nuser_id=00000000-0000-4000-8000-000000000001\nstatus=400\ncode=invalid_credentials\nmessage=\"Invalid login credentials\""
+    }
+  ],
+  "diagnostics": [
+    {
+      "title": "Check imported password hash presence",
+      "detail": "Compare counts in the two isolated sample projects. Check the destination for missing hashes without selecting their values.",
+      "statement": "SELECT count(*) AS users_imported, count(*) FILTER (WHERE coalesce(encrypted_password, '') = '') AS users_without_hash FROM auth.users;"
+    },
+    {
+      "title": "Compare the export manifest with the mapping",
+      "detail": "Check the mapping and user IDs. Treat the destination session lifecycle separately from whether the imported user can start a new password session."
+    }
+  ]
+}

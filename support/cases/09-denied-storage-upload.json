@@ -1,0 +1,36 @@
+{
+  "id": "denied-storage-upload",
+  "order": 9,
+  "title": "Denied storage upload",
+  "area": "Storage",
+  "synthetic": true,
+  "symptom": "New uploads succeed, but replacing an existing avatar returns HTTP 403. The same signed-in account owns both object paths.",
+  "evidence": [
+    {
+      "kind": "config",
+      "title": "Redacted Storage policy inventory",
+      "content": "bucket: synthetic-uploads\nrequest_role: authenticated\nnew_object: success\nx-upsert: true for avatar replacement\npolicies for owner path: INSERT and SELECT present; UPDATE absent"
+    },
+    {
+      "kind": "metrics",
+      "title": "Synthetic upload authorization counters",
+      "content": "window: 15 minutes\nsuccessful new uploads: 4\noverwrite attempts: 3\npermission denials on overwrites: 3\nexisting object unchanged: true"
+    },
+    {
+      "kind": "log",
+      "title": "Redacted Storage denial",
+      "content": "component=storage operation=overwrite status=403\nbucket=synthetic-uploads role=authenticated existing_object=true\nerror=permission_denied"
+    }
+  ],
+  "diagnostics": [
+    {
+      "title": "Read Storage policy definitions",
+      "detail": "Inspect command types and WITH CHECK expressions in the synthetic database. Do not upload another object as a connectivity test.",
+      "statement": "SELECT policyname, cmd, roles, qual, with_check\nFROM pg_policies\nWHERE schemaname = 'storage'\n  AND tablename = 'objects'\nORDER BY policyname;"
+    },
+    {
+      "title": "Match the denied request to its role",
+      "detail": "Compare insert and overwrite operations for this role, including access to existing rows under SELECT and UPDATE policies. Restrict inspection to the intended owner path."
+    }
+  ]
+}
